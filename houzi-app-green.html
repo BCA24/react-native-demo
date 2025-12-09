@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Houzi Real Estate App - Green Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: #000;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 15px;
+            font-size: 14px;
+            font-weight: 500;
+            height: 30px;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* Main App Container */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 30px);
+            background: white;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .hamburger {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .location-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .location-selector:hover {
+            background: rgba(76, 175, 80, 0.05);
+        }
+
+        .location-icon {
+            color: #4caf50;
+            font-size: 20px;
+        }
+
+        .location-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .location-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .location-value {
+            font-size: 14px;
+            color: #4caf50;
+            font-weight: 500;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+
+
+        /* Search Bar */
+        .search-container {
+            padding: 0 15px 15px 15px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #f8f8f8;
+            border-radius: 25px;
+            padding: 15px 20px;
+            gap: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: #4caf50;
+            background: white;
+            box-shadow: 0 2px 12px rgba(76, 175, 80, 0.15);
+        }
+
+        .search-icon {
+            color: #4caf50;
+            font-size: 18px;
+        }
+
+        .search-input {
+            border: none;
+            background: none;
+            outline: none;
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        /* Property Cards */
+        .property-grid {
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            height: 70px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 12px;
+        }
+
+        .nav-item:not(.active) {
+            color: #666;
+        }
+
+        .nav-item:hover {
+            background: rgba(76, 175, 80, 0.05);
+            border-radius: 12px;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Side Menu */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: #fff;
+            z-index: 1001;
+            transition: left 0.3s;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .side-menu.active {
+            left: 0;
+        }
+
+        /* SuriStay Header in Menu */
+        .menu-header {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            padding: 30px 20px 20px 20px;
+            position: relative;
+        }
+
+        .menu-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .menu-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .menu-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 2px 0 0 0;
+        }
+
+        .menu-welcome {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Menu Items */
+        .menu-items {
+            padding: 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .menu-item:hover {
+            background: #f8f8f8;
+        }
+
+        .menu-item-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item-text {
+            font-size: 16px;
+            color: #333;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .property-grid {
+                grid-template-columns: 1fr;
+            }
+
+            
+            .bottom-nav {
+                padding: 8px 0;
+                height: 65px;
+            }
+            
+            .side-menu {
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-left">
+            <span>11:06</span>
+        </div>
+        <div class="status-right">
+            <span>📶</span>
+            <span>📶</span>
+            <span>🔋</span>
+            <span>100%</span>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <div class="location-selector">
+                <div class="location-icon">📍</div>
+                <div class="location-text">
+                    <div class="location-label">Location</div>
+                    <div class="location-value">Please Select Sunda</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-bar">
+                    <div class="search-icon">🔍</div>
+                    <input type="text" class="search-input" placeholder="Search properties...">
+                </div>
+            </div>
+
+            <!-- Property Grid -->
+            <div class="property-grid">
+                <!-- Properties would be loaded here -->
+                <div style="padding: 40px; text-align: center; color: #666;">
+                    <h3>Welcome to SuriStay Caribbean</h3>
+                    <p style="margin-top: 10px;">Properties will be displayed here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="setActiveTab(this)">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item" onclick="setActiveTab(this)">
+            <div class="nav-icon">🔍</div>
+            <div class="nav-label">Search</div>
+        </div>
+        <div class="nav-item" onclick="setActiveTab(this)">
+            <div class="nav-icon">❤️</div>
+            <div class="nav-label">Favorites</div>
+        </div>
+        <div class="nav-item" onclick="setActiveTab(this)">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">Profile</div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" onclick="closeMenu()"></div>
+
+    <!-- Side Menu -->
+    <div class="side-menu">
+        <!-- Menu Header with SuriStay branding -->
+        <div class="menu-header">
+            <div class="menu-logo">
+                <div class="logo-icon">🏝️</div>
+                <div>
+                    <div class="menu-title">SuriStay</div>
+                    <div class="menu-subtitle">Caribbean</div>
+                </div>
+            </div>
+            <div class="menu-welcome">Welcome,</div>
+        </div>
+
+        <!-- Menu Items -->
+        <div class="menu-items">
+            <div class="menu-item" onclick="selectMenuItem('carousel')">
+                <div class="menu-item-icon">🏠</div>
+                <div class="menu-item-text">Home Carousel</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('elegant')">
+                <div class="menu-item-icon">🏠</div>
+                <div class="menu-item-text">Home Elegant</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('location')">
+                <div class="menu-item-icon">🏠</div>
+                <div class="menu-item-text">Home Location</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('tabbed')">
+                <div class="menu-item-icon">🏠</div>
+                <div class="menu-item-text">Home Tabbed</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('blogs')">
+                <div class="menu-item-icon">📝</div>
+                <div class="menu-item-text">Blogs</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('add-property')">
+                <div class="menu-item-icon">🏢</div>
+                <div class="menu-item-text">Add Property</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('quick-add')">
+                <div class="menu-item-icon">⚡</div>
+                <div class="menu-item-text">Quick Add Property</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('properties')">
+                <div class="menu-item-icon">🏘️</div>
+                <div class="menu-item-text">Properties</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('agents')">
+                <div class="menu-item-icon">👥</div>
+                <div class="menu-item-text">Agents</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('agencies')">
+                <div class="menu-item-icon">🏢</div>
+                <div class="menu-item-text">Agencies</div>
+            </div>
+            
+            <div class="menu-item" onclick="selectMenuItem('property-request')">
+                <div class="menu-item-icon">💎</div>
+                <div class="menu-item-text">Property Request</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            const menu = document.querySelector('.side-menu');
+            const overlay = document.querySelector('.overlay');
+            
+            menu.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            const menu = document.querySelector('.side-menu');
+            const overlay = document.querySelector('.overlay');
+            
+            menu.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function setActiveTab(element) {
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            element.classList.add('active');
+        }
+
+        function selectMenuItem(item) {
+            console.log('Selected menu item:', item);
+            closeMenu();
+            
+            // Here you would typically navigate to the selected page
+            // For demo purposes, we'll just show an alert
+            const itemNames = {
+                'carousel': 'Home Carousel',
+                'elegant': 'Home Elegant',
+                'location': 'Home Location',
+                'tabbed': 'Home Tabbed',
+                'blogs': 'Blogs',
+                'add-property': 'Add Property',
+                'quick-add': 'Quick Add Property',
+                'properties': 'Properties',
+                'agents': 'Agents',
+                'agencies': 'Agencies',
+                'property-request': 'Property Request'
+            };
+            
+            alert(`Navigating to: ${itemNames[item]}`);
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.querySelector('.side-menu');
+            const hamburger = document.querySelector('.hamburger');
+            
+            if (!menu.contains(event.target) && !hamburger.contains(event.target)) {
+                closeMenu();
+            }
+        });
+    </script>
+</body>
+</html>

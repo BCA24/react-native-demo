@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Houzi Real Estate App - Exact Replica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: #fff;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .status-time {
+            color: #000;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            color: #000;
+        }
+
+        /* Top Header */
+        .top-header {
+            background: #fff;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .hamburger-menu {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3px 0;
+        }
+
+        .hamburger-line {
+            width: 100%;
+            height: 2px;
+            background: #009688;
+            border-radius: 1px;
+        }
+
+        .location-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .location-icon {
+            color: #4caf50;
+            font-size: 20px;
+        }
+
+        .location-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .location-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .location-value {
+            font-size: 14px;
+            color: #4caf50;
+            font-weight: 500;
+        }
+
+
+
+        /* Search Section */
+        .search-section {
+            background: #fff;
+            padding: 0 20px 20px 20px;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #999;
+            background: #fff;
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 20px;
+        }
+
+        /* What are you looking for section */
+        .looking-for-section {
+            background: #fff;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .looking-for-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Bottom Navigation - exact replica */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 414px;
+            max-width: 100vw;
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 15px;
+            transition: color 0.3s;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: #4caf50;
+        }
+
+        .nav-item:not(.active) {
+            color: #999;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Content area */
+        .content-area {
+            padding-bottom: 80px;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Side Menu Overlay */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Side Menu */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: #fff;
+            z-index: 1001;
+            transition: left 0.3s;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .side-menu.active {
+            left: 0;
+        }
+
+        /* SuriStay Header in Menu */
+        .menu-header {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            padding: 30px 20px 20px 20px;
+            position: relative;
+        }
+
+        .menu-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #009688;
+            font-weight: bold;
+        }
+
+        .menu-title {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .menu-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .menu-welcome {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+
+        /* Menu Items */
+        .menu-items {
+            padding: 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #f8f9fa;
+        }
+
+        .menu-item-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 20px;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .menu-item-text {
+            font-size: 16px;
+            color: #333;
+            font-weight: 400;
+        }
+
+        /* Empty state for main content */
+        .empty-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .empty-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .empty-subtext {
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 414px) {
+            .app-container {
+                max-width: 100vw;
+            }
+            
+            .bottom-nav {
+                width: 100vw;
+            }
+
+            .side-menu {
+                width: 85vw;
+                left: -85vw;
+            }
+        }
+
+        /* Property Cards */
+        .content-area {
+            padding: 0 20px 100px 20px;
+            background: #f5f5f5;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .property-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #999;
+        }
+
+        .property-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .property-info {
+            padding: 15px;
+        }
+
+        .property-price {
+            font-size: 22px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .property-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .property-location {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .property-features {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Bottom Tab Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 414px;
+            max-width: 100vw;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+
+        .tab-item.active {
+            color: #667eea;
+        }
+
+        .tab-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .tab-label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Section Headers */
+        .section-header {
+            padding: 20px 0 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Profile Screen Styles */
+        .profile-screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 15px;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            color: #666;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .menu-icon {
+            font-size: 20px;
+            margin-right: 15px;
+            width: 25px;
+        }
+
+        .menu-text {
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .menu-arrow {
+            color: #ccc;
+        }
+
+        /* Search Screen */
+        .search-screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .search-filters {
+            margin-bottom: 30px;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-option {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .filter-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Favorites Screen */
+        .favorites-screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .empty-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .empty-subtext {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* Add Property Screen */
+        .add-screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #5a6fd8;
+        }
+
+        /* Responsive */
+        @media (max-width: 414px) {
+            .app-container {
+                max-width: 100vw;
+            }
+            
+            .bottom-nav {
+                width: 100vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-time">11:06</div>
+            <div class="status-icons">
+                <span>🔋</span>
+                <span>📶</span>
+                <span>📶</span>
+                <span>📱</span>
+            </div>
+        </div>
+
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="header-left">
+                <div class="hamburger-menu" onclick="toggleMenu()">
+                    <div class="hamburger-line"></div>
+                    <div class="hamburger-line"></div>
+                    <div class="hamburger-line"></div>
+                </div>
+                
+                <div class="location-section">
+                    <div class="location-icon">📍</div>
+                    <div class="location-text">
+                        <div class="location-label">Location</div>
+                        <div class="location-value">Please Select Sunda</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen">
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Search" id="searchInput">
+                    <div class="search-icon">🔍</div>
+                </div>
+            </div>
+
+            <!-- What are you looking for -->
+            <div class="looking-for-section">
+                <div class="looking-for-text">What are you looking for?</div>
+                
+                <!-- Empty content area -->
+                <div class="content-area">
+                    <div class="empty-content">
+                        <div class="empty-icon">🏠</div>
+                        <div class="empty-text">No properties found</div>
+                        <div class="empty-subtext">Try adjusting your search filters</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Screen -->
+        <div id="searchScreen" class="screen" style="display: none;">
+            <div class="looking-for-section">
+                <div class="looking-for-text">Advanced Search</div>
+                
+                <div class="empty-content">
+                    <div class="empty-icon">🔍</div>
+                    <div class="empty-text">Search Properties</div>
+                    <div class="empty-subtext">Use filters to find your perfect property</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Screen -->
+        <div id="savedScreen" class="screen" style="display: none;">
+            <div class="looking-for-section">
+                <div class="looking-for-text">Saved Properties</div>
+                
+                <div class="empty-content">
+                    <div class="empty-icon">💾</div>
+                    <div class="empty-text">No saved properties</div>
+                    <div class="empty-subtext">Save properties to view them here</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profileScreen" class="screen" style="display: none;">
+            <div class="looking-for-section">
+                <div class="looking-for-text">My Profile</div>
+                
+                <div class="empty-content">
+                    <div class="empty-icon">�</div>
+                    <div class="empty-text">Profile Settings</div>
+                    <div class="empty-subtext">Manage your account and preferences</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-screen="home" onclick="switchTab('home')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item" data-screen="search" onclick="switchTab('search')">
+                <div class="nav-icon">🔍</div>
+                <div class="nav-label"></div>
+            </div>
+            <div class="nav-item" data-screen="saved" onclick="switchTab('saved')">
+                <div class="nav-icon">💾</div>
+                <div class="nav-label"></div>
+            </div>
+            <div class="nav-item" data-screen="profile" onclick="switchTab('profile')">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label"></div>
+            </div>
+        </div>
+
+        <!-- Side Menu Overlay -->
+        <div class="menu-overlay" onclick="toggleMenu()"></div>
+
+        <!-- Side Menu -->
+        <div class="side-menu">
+            <!-- Menu Header with SuriStay branding -->
+            <div class="menu-header">
+                <div class="menu-logo">
+                    <div class="logo-icon">🏝️</div>
+                    <div>
+                        <div class="menu-title">SuriStay</div>
+                        <div class="menu-subtitle">Caribbean</div>
+                    </div>
+                </div>
+                <div class="menu-welcome">Welcome,</div>
+            </div>
+
+            <!-- Menu Items -->
+            <div class="menu-items">
+                <div class="menu-item" onclick="selectMenuItem('carousel')">
+                    <div class="menu-item-icon">🏠</div>
+                    <div class="menu-item-text">Home Carousel</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('elegant')">
+                    <div class="menu-item-icon">🏠</div>
+                    <div class="menu-item-text">Home Elegant</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('location')">
+                    <div class="menu-item-icon">🏠</div>
+                    <div class="menu-item-text">Home Location</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('tabbed')">
+                    <div class="menu-item-icon">🏠</div>
+                    <div class="menu-item-text">Home Tabbed</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('blogs')">
+                    <div class="menu-item-icon">📝</div>
+                    <div class="menu-item-text">Blogs</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('add-property')">
+                    <div class="menu-item-icon">🏢</div>
+                    <div class="menu-item-text">Add Property</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('quick-add')">
+                    <div class="menu-item-icon">⚡</div>
+                    <div class="menu-item-text">Quick Add Property</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('properties')">
+                    <div class="menu-item-icon">🏘️</div>
+                    <div class="menu-item-text">Properties</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('agents')">
+                    <div class="menu-item-icon">�</div>
+                    <div class="menu-item-text">Agents</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('agencies')">
+                    <div class="menu-item-icon">🏢</div>
+                    <div class="menu-item-text">Agencies</div>
+                </div>
+                
+                <div class="menu-item" onclick="selectMenuItem('property-request')">
+                    <div class="menu-item-icon">�</div>
+                    <div class="menu-item-text">Property Request</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let menuOpen = false;
+
+        // Initialize app
+        function initApp() {
+            setupEventListeners();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+        }
+
+        // Toggle hamburger menu
+        function toggleMenu() {
+            menuOpen = !menuOpen;
+            const menu = document.querySelector('.side-menu');
+            const overlay = document.querySelector('.menu-overlay');
+            
+            if (menuOpen) {
+                menu.classList.add('active');
+                overlay.classList.add('active');
+            } else {
+                menu.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        }
+
+        // Switch tabs
+        function switchTab(screenName) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+
+            // Show selected screen
+            const targetScreen = document.getElementById(screenName + 'Screen');
+            if (targetScreen) {
+                targetScreen.style.display = 'block';
+            }
+
+            // Update active tab
+            document.querySelectorAll('.nav-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-screen="${screenName}"]`).classList.add('active');
+        }
+
+        // Handle search
+        function handleSearch(event) {
+            const searchTerm = event.target.value;
+            console.log('Searching for:', searchTerm);
+        }
+
+        // Select menu item
+        function selectMenuItem(item) {
+            console.log('Selected menu item:', item);
+            alert(`Selected: ${item.charAt(0).toUpperCase() + item.slice(1).replace('-', ' ')}`);
+            toggleMenu(); // Close menu after selection
+        }
+
+        // Initialize the app
+        initApp();
+    </script>
+</body>
+</html>

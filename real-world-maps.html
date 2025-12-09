@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuriStay Caribbean - Real Maps</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Phone Frame */
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 40px;
+            padding: 8px;
+            box-shadow: 
+                0 0 0 2px #333,
+                0 20px 40px rgba(0,0,0,0.5),
+                inset 0 0 0 1px #444;
+            position: relative;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #f5f5f5;
+            border-radius: 32px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 44px;
+            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* App Content */
+        .app-content {
+            height: calc(100% - 124px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Property List View */
+        .property-view {
+            height: 100%;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .hamburger-line {
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        /* Side Menu */
+        .side-menu {
+            position: absolute;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+            color: white;
+            transition: left 0.3s ease;
+            z-index: 2000;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+            border-radius: 0 20px 20px 0;
+        }
+
+        .side-menu.active {
+            left: 0;
+        }
+
+        .menu-header {
+            padding: 30px 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .menu-header h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .menu-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .menu-content {
+            padding: 20px;
+        }
+
+        .menu-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .region-group {
+            margin-bottom: 25px;
+        }
+
+        .region-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .country-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+
+        .country-item:hover {
+            opacity: 0.8;
+        }
+
+        .country-name {
+            font-size: 14px;
+        }
+
+        .property-count {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .close-menu {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .search-section {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .map-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .map-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,150,136,0.3);
+        }
+
+        /* Property Cards */
+        .properties-list {
+            padding: 20px;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .property-card h3 {
+            color: #009688;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .property-card .price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4caf50;
+            margin-bottom: 5px;
+        }
+
+        .property-card .description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .property-card .location {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .view-on-map {
+            background: #009688;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Map View */
+        .map-view {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .map-header {
+            background: linear-gradient(135deg, #4caf50 0%, #009688 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .map-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        #map {
+            flex: 1;
+            width: 100%;
+            min-height: 400px;
+        }
+
+        /* Custom Leaflet Popup Styles */
+        .custom-popup {
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .custom-popup h3 {
+            color: #009688;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .custom-popup .price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4caf50;
+            margin-bottom: 8px;
+        }
+
+        .custom-popup .description {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .custom-popup .view-details {
+            background: #009688;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .custom-popup .view-details:hover {
+            background: #00796b;
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 16px;
+            color: #009688;
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            border-radius: 0 0 32px 32px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .nav-item.active .nav-icon {
+            color: #4caf50;
+        }
+
+        .nav-item.active .nav-label {
+            color: #4caf50;
+        }
+
+
+
+        /* Location Header */
+        .location-header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .location-icon {
+            color: #4caf50;
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .location-text {
+            color: #4caf50;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* CARICOM Explorer Carousel */
+        .caricom-explorer {
+            padding: 20px 0;
+            background: #f8f9fa;
+        }
+
+        .region-carousel {
+            position: relative;
+            overflow: hidden;
+            margin: 0 20px;
+        }
+
+        .region-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .region-card.active {
+            display: block;
+            border-color: #4caf50;
+            box-shadow: 0 6px 25px rgba(76, 175, 80, 0.2);
+        }
+
+        .region-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .region-header h4 {
+            color: #009688;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .property-count {
+            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .countries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .country-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .country-card:hover {
+            background: linear-gradient(135deg, rgba(0,150,136,0.1) 0%, rgba(76,175,80,0.1) 100%);
+            border-color: #4caf50;
+            transform: translateY(-2px);
+        }
+
+        .country-flag {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .country-info {
+            flex: 1;
+        }
+
+        .country-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .country-properties {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .explore-region-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .explore-region-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: #4caf50;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="phone-screen">
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div class="status-left">
+                    <span>9:41</span>
+                </div>
+                <div class="status-right">
+                    <span>📶</span>
+                    <span>🔋</span>
+                </div>
+            </div>
+
+            <!-- Side Menu -->
+            <div class="side-menu" id="sideMenu">
+                <button class="close-menu" onclick="closeMenu()">×</button>
+                
+                <div class="menu-header">
+                    <h2>🗺️ CARICOM Explorer</h2>
+                    <p>Caribbean Property Regions</p>
+                </div>
+                
+                <div class="menu-content">
+                    <div class="menu-section">
+                        <h3>Browse by Region</h3>
+                        
+                        <div class="region-group">
+                            <div class="region-title">🌊 West Caribbean</div>
+                            <div class="country-item" onclick="focusOnCountry(18.4762, -77.8937, 'Jamaica')">
+                                <span class="country-name">🇯🇲 Jamaica</span>
+                                <span class="property-count">1</span>
+                            </div>
+                            <div class="country-item" onclick="focusOnCountry(25.0343, -77.3963, 'Bahamas')">
+                                <span class="country-name">🇧🇸 Bahamas</span>
+                                <span class="property-count">1</span>
+                            </div>
+                        </div>
+                        
+                        <div class="region-group">
+                            <div class="region-title">🏝️ East Caribbean</div>
+                            <div class="country-item" onclick="focusOnCountry(13.1939, -59.5432, 'Barbados')">
+                                <span class="country-name">🇧🇧 Barbados</span>
+                                <span class="property-count">1</span>
+                            </div>
+                            <div class="country-item" onclick="focusOnCountry(14.0101, -60.9875, 'St. Lucia')">
+                                <span class="country-name">🇱🇨 St. Lucia</span>
+                                <span class="property-count">1</span>
+                            </div>
+                            <div class="country-item" onclick="focusOnCountry(12.0562, -61.7482, 'Grenada')">
+                                <span class="country-name">🇬🇩 Grenada</span>
+                                <span class="property-count">1</span>
+                            </div>
+                        </div>
+                        
+                        <div class="region-group">
+                            <div class="region-title">🌴 Mainland Caribbean</div>
+                            <div class="country-item" onclick="focusOnCountry(10.6596, -61.5089, 'Trinidad')">
+                                <span class="country-name">🇹🇹 Trinidad & Tobago</span>
+                                <span class="property-count">1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-content">
+                <!-- Property List View -->
+                <div class="property-view" id="propertyView">
+                    <div class="header">
+                        <!-- Hamburger Menu -->
+                        <div class="hamburger" onclick="toggleMenu()">
+                            <div class="hamburger-line"></div>
+                            <div class="hamburger-line"></div>
+                            <div class="hamburger-line"></div>
+                        </div>
+                        
+                        <h1>🏝️ SuriStay Caribbean</h1>
+                        <p>Discover Paradise Properties</p>
+                    </div>
+
+                    <!-- Location Header -->
+                    <div class="location-header">
+                        <div class="location-icon">📍</div>
+                        <div class="location-text">Location: Caribbean Islands</div>
+                    </div>
+
+                    <!-- Tab Selector -->
+
+                    <div class="search-section">
+                        <input type="text" class="search-bar" placeholder="🔍 Search properties...">
+                        <button class="map-button" onclick="showMapView()">
+                            🗺️ Explore on Real World Map
+                        </button>
+                    </div>
+
+                    <!-- CARICOM Explorer Carousel -->
+                    <div class="caricom-explorer">
+                        <h3 style="padding: 0 20px; margin-bottom: 15px; color: #009688; font-size: 18px;">🗺️ Explore Caribbean Regions</h3>
+                        
+                        <div class="region-carousel" id="regionCarousel">
+                            <!-- West Caribbean -->
+                            <div class="region-card active" data-region="west">
+                                <div class="region-header">
+                                    <h4>🌊 West Caribbean</h4>
+                                    <span class="property-count">2 Properties</span>
+                                </div>
+                                <div class="countries-grid">
+                                    <div class="country-card" onclick="exploreCountry('Jamaica', 18.4762, -77.8937)">
+                                        <div class="country-flag">🇯🇲</div>
+                                        <div class="country-info">
+                                            <div class="country-name">Jamaica</div>
+                                            <div class="country-properties">1 property</div>
+                                        </div>
+                                    </div>
+                                    <div class="country-card" onclick="exploreCountry('Bahamas', 25.0343, -77.3963)">
+                                        <div class="country-flag">🇧🇸</div>
+                                        <div class="country-info">
+                                            <div class="country-name">Bahamas</div>
+                                            <div class="country-properties">1 property</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="explore-region-btn" onclick="exploreRegion('west')">🗺️ Explore West Caribbean</button>
+                            </div>
+
+                            <!-- East Caribbean -->
+                            <div class="region-card" data-region="east">
+                                <div class="region-header">
+                                    <h4>🏝️ East Caribbean</h4>
+                                    <span class="property-count">3 Properties</span>
+                                </div>
+                                <div class="countries-grid">
+                                    <div class="country-card" onclick="exploreCountry('Barbados', 13.1939, -59.5432)">
+                                        <div class="country-flag">🇧🇧</div>
+                                        <div class="country-info">
+                                            <div class="country-name">Barbados</div>
+                                            <div class="country-properties">1 property</div>
+                                        </div>
+                                    </div>
+                                    <div class="country-card" onclick="exploreCountry('St. Lucia', 14.0101, -60.9875)">
+                                        <div class="country-flag">🇱🇨</div>
+                                        <div class="country-info">
+                                            <div class="country-name">St. Lucia</div>
+                                            <div class="country-properties">1 property</div>
+                                        </div>
+                                    </div>
+                                    <div class="country-card" onclick="exploreCountry('Grenada', 12.0562, -61.7482)">
+                                        <div class="country-flag">🇬🇩</div>
+                                        <div class="country-info">
+                                            <div class="country-name">Grenada</div>
+                                            <div class="country-properties">1 property</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="explore-region-btn" onclick="exploreRegion('east')">🗺️ Explore East Caribbean</button>
+                            </div>
+
+                            <!-- Mainland Caribbean -->
+                            <div class="region-card" data-region="mainland">
+                                <div class="region-header">
+                                    <h4>🌴 Mainland Caribbean</h4>
+                                    <span class="property-count">1 Property</span>
+                                </div>
+                                <div class="countries-grid">
+                                    <div class="country-card" onclick="exploreCountry('Trinidad & Tobago', 10.6596, -61.5089)">
+                                        <div class="country-flag">🇹🇹</div>
+                                        <div class="country-info">
+                                            <div class="country-name">Trinidad & Tobago</div>
+                                            <div class="country-properties">1 property</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="explore-region-btn" onclick="exploreRegion('mainland')">🗺️ Explore Mainland Caribbean</button>
+                            </div>
+                        </div>
+
+                        <!-- Carousel Navigation -->
+                        <div class="carousel-nav">
+                            <div class="nav-dot active" onclick="showRegion(0)"></div>
+                            <div class="nav-dot" onclick="showRegion(1)"></div>
+                            <div class="nav-dot" onclick="showRegion(2)"></div>
+                        </div>
+                    </div>
+
+                    <div class="properties-list">
+                        <div class="property-card">
+                            <h3>🏖️ Jamaica Beachfront Villa</h3>
+                            <div class="price">$850,000</div>
+                            <div class="description">Luxury oceanfront property with private beach access</div>
+                            <div class="location">📍 Montego Bay, Jamaica</div>
+                            <button class="view-on-map" onclick="showMapView(18.4762, -77.8937)">View on Map</button>
+                        </div>
+
+                        <div class="property-card">
+                            <h3>🏝️ Bahamas Private Resort</h3>
+                            <div class="price">$1,200,000</div>
+                            <div class="description">Exclusive island resort with world-class amenities</div>
+                            <div class="location">📍 Nassau, Bahamas</div>
+                            <button class="view-on-map" onclick="showMapView(25.0343, -77.3963)">View on Map</button>
+                        </div>
+
+                        <div class="property-card">
+                            <h3>🏡 Trinidad Modern Villa</h3>
+                            <div class="price">$650,000</div>
+                            <div class="description">Contemporary home with stunning city views</div>
+                            <div class="location">📍 Port of Spain, Trinidad</div>
+                            <button class="view-on-map" onclick="showMapView(10.6596, -61.5089)">View on Map</button>
+                        </div>
+
+                        <div class="property-card">
+                            <h3>🏠 Barbados Beach Cottage</h3>
+                            <div class="price">$480,000</div>
+                            <div class="description">Cozy retreat steps from pristine beaches</div>
+                            <div class="location">📍 Bridgetown, Barbados</div>
+                            <button class="view-on-map" onclick="showMapView(13.1939, -59.5432)">View on Map</button>
+                        </div>
+
+                        <div class="property-card">
+                            <h3>🏔️ St. Lucia Mountain Estate</h3>
+                            <div class="price">$950,000</div>
+                            <div class="description">Hillside villa with breathtaking ocean views</div>
+                            <div class="location">📍 Castries, St. Lucia</div>
+                            <button class="view-on-map" onclick="showMapView(14.0101, -60.9875)">View on Map</button>
+                        </div>
+
+                        <div class="property-card">
+                            <h3>🌊 Grenada Waterfront House</h3>
+                            <div class="price">$720,000</div>
+                            <div class="description">Stunning waterfront property with marina access</div>
+                            <div class="location">📍 St. George's, Grenada</div>
+                            <button class="view-on-map" onclick="showMapView(12.0562, -61.7482)">View on Map</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map View -->
+                <div class="map-view" id="mapView">
+                    <div class="map-header">
+                        <button class="back-button" onclick="hideMapView()">← Back to Properties</button>
+                        <span class="map-title">Caribbean Real Estate Map</span>
+                    </div>
+                    <div id="map">
+                        <div class="loading">🗺️ Loading real world map...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active">
+                    <div class="nav-icon">🏠</div>
+                    <div class="nav-label">Home</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">🔍</div>
+                    <div class="nav-label">Search</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">🗺️</div>
+                    <div class="nav-label">Map</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">❤️</div>
+                    <div class="nav-label">Saved</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">Profile</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let markersLayer;
+
+        // Caribbean properties with real GPS coordinates
+        const properties = [
+            {
+                name: "Jamaica Beachfront Villa",
+                price: "$850,000",
+                description: "Luxury oceanfront property with private beach access in Montego Bay",
+                lat: 18.4762,
+                lng: -77.8937,
+                icon: "🏖️",
+                country: "Jamaica"
+            },
+            {
+                name: "Bahamas Private Resort",
+                price: "$1,200,000",
+                description: "Exclusive island resort with world-class amenities in Nassau",
+                lat: 25.0343,
+                lng: -77.3963,
+                icon: "🏝️",
+                country: "Bahamas"
+            },
+            {
+                name: "Trinidad Modern Villa",
+                price: "$650,000",
+                description: "Contemporary home with stunning city views in Port of Spain",
+                lat: 10.6596,
+                lng: -61.5089,
+                icon: "🏡",
+                country: "Trinidad & Tobago"
+            },
+            {
+                name: "Barbados Beach Cottage",
+                price: "$480,000",
+                description: "Cozy retreat steps from pristine beaches near Bridgetown",
+                lat: 13.1939,
+                lng: -59.5432,
+                icon: "🏠",
+                country: "Barbados"
+            },
+            {
+                name: "St. Lucia Mountain Estate",
+                price: "$950,000",
+                description: "Hillside villa with breathtaking ocean views in Castries",
+                lat: 14.0101,
+                lng: -60.9875,
+                icon: "🏔️",
+                country: "St. Lucia"
+            },
+            {
+                name: "Grenada Waterfront House",
+                price: "$720,000",
+                description: "Stunning waterfront property with marina access in St. George's",
+                lat: 12.0562,
+                lng: -61.7482,
+                icon: "🌊",
+                country: "Grenada"
+            }
+        ];
+
+        function initMap() {
+            // Center on Caribbean region
+            const caribbeanCenter = [16.0, -62.0];
+            
+            map = L.map('map', {
+                center: caribbeanCenter,
+                zoom: 7,
+                minZoom: 5,
+                maxZoom: 18,
+                scrollWheelZoom: true,
+                doubleClickZoom: true,
+                touchZoom: true
+            });
+
+            // Add OpenStreetMap tiles (high quality, free)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            // Create markers layer group
+            markersLayer = L.layerGroup().addTo(map);
+
+            // Add property markers
+            addPropertyMarkers();
+
+            // Remove loading message
+            setTimeout(() => {
+                const loading = document.querySelector('.loading');
+                if (loading) loading.style.display = 'none';
+            }, 1000);
+        }
+
+        function addPropertyMarkers() {
+            properties.forEach(property => {
+                // Create custom icon
+                const customIcon = L.divIcon({
+                    html: `
+                        <div style="
+                            background: linear-gradient(135deg, #009688 0%, #4caf50 100%);
+                            border: 3px solid white;
+                            border-radius: 50%;
+                            width: 40px;
+                            height: 40px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 18px;
+                            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+                        ">${property.icon}</div>
+                    `,
+                    className: 'custom-marker',
+                    iconSize: [40, 40],
+                    iconAnchor: [20, 20]
+                });
+
+                // Create marker
+                const marker = L.marker([property.lat, property.lng], {
+                    icon: customIcon
+                });
+
+                // Create popup content
+                const popupContent = `
+                    <div class="custom-popup">
+                        <h3>${property.icon} ${property.name}</h3>
+                        <div class="price">${property.price}</div>
+                        <div class="description">${property.description}</div>
+                        <button class="view-details" onclick="viewPropertyDetails('${property.name}', '${property.country}')">
+                            View Full Details
+                        </button>
+                    </div>
+                `;
+
+                marker.bindPopup(popupContent, {
+                    maxWidth: 250,
+                    className: 'custom-leaflet-popup'
+                });
+
+                // Add to markers layer
+                markersLayer.addLayer(marker);
+            });
+        }
+
+        function showMapView(lat, lng) {
+            document.getElementById('propertyView').style.display = 'none';
+            document.getElementById('mapView').style.display = 'flex';
+            
+            // Initialize map if not already done
+            if (!map) {
+                setTimeout(initMap, 100);
+            }
+
+            // If specific coordinates provided, zoom to that location
+            if (lat && lng) {
+                setTimeout(() => {
+                    map.setView([lat, lng], 12);
+                    // Find and open popup for this location
+                    markersLayer.eachLayer(marker => {
+                        const markerLat = marker.getLatLng().lat;
+                        const markerLng = marker.getLatLng().lng;
+                        if (Math.abs(markerLat - lat) < 0.01 && Math.abs(markerLng - lng) < 0.01) {
+                            marker.openPopup();
+                        }
+                    });
+                }, 500);
+            }
+        }
+
+        function hideMapView() {
+            document.getElementById('mapView').style.display = 'none';
+            document.getElementById('propertyView').style.display = 'block';
+        }
+
+        function viewPropertyDetails(propertyName, country) {
+            alert(`🏝️ ${propertyName}\n📍 Located in ${country}\n\n✅ This would open a detailed property page with:\n• High-resolution photos\n• Virtual tour\n• Amenities list\n• Neighborhood information\n• Contact details\n• Booking options`);
+        }
+
+        // Sidebar menu functions
+        function toggleMenu() {
+            const sideMenu = document.getElementById('sideMenu');
+            sideMenu.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            const sideMenu = document.getElementById('sideMenu');
+            sideMenu.classList.remove('active');
+        }
+
+        function focusOnCountry(lat, lng, countryName) {
+            // Close the menu
+            closeMenu();
+            
+            // Show map view if not already shown
+            showMapView(lat, lng);
+            
+            // Show notification
+            setTimeout(() => {
+                alert(`🗺️ Focusing on ${countryName}\n📍 Coordinates: ${lat.toFixed(4)}°N, ${Math.abs(lng).toFixed(4)}°W\n\n🏝️ Explore properties in this beautiful Caribbean destination!`);
+            }, 1000);
+        }
+
+        // CARICOM Explorer Functions
+        let currentRegion = 0;
+
+        function showRegion(index) {
+            // Hide all region cards
+            document.querySelectorAll('.region-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Remove active from all dots
+            document.querySelectorAll('.nav-dot').forEach(dot => {
+                dot.classList.remove('active');
+            });
+            
+            // Show selected region and activate dot
+            const regionCards = document.querySelectorAll('.region-card');
+            const navDots = document.querySelectorAll('.nav-dot');
+            
+            if (regionCards[index]) {
+                regionCards[index].classList.add('active');
+                navDots[index].classList.add('active');
+                currentRegion = index;
+            }
+        }
+
+        function exploreCountry(countryName, lat, lng) {
+            // Show map and focus on country
+            showMapView(lat, lng);
+            
+            // Show country notification
+            setTimeout(() => {
+                alert(`🏝️ Welcome to ${countryName}!\n📍 Coordinates: ${lat.toFixed(4)}°, ${lng.toFixed(4)}°\n\n🗺️ Explore properties in this beautiful Caribbean destination!`);
+            }, 1000);
+        }
+
+        function exploreRegion(regionType) {
+            const regionData = {
+                west: {
+                    name: 'West Caribbean',
+                    center: [21.9, -77.6],
+                    zoom: 6,
+                    countries: ['Jamaica', 'Bahamas']
+                },
+                east: {
+                    name: 'East Caribbean',
+                    center: [13.2, -59.8],
+                    zoom: 6,
+                    countries: ['Barbados', 'St. Lucia', 'Grenada']
+                },
+                mainland: {
+                    name: 'Mainland Caribbean',
+                    center: [10.7, -61.5],
+                    zoom: 7,
+                    countries: ['Trinidad & Tobago']
+                }
+            };
+
+            const region = regionData[regionType];
+            if (region) {
+                // Show map view centered on region
+                showMapView();
+                
+                setTimeout(() => {
+                    if (map) {
+                        map.setView(region.center, region.zoom);
+                    }
+                    alert(`🗺️ Exploring ${region.name}\n🏝️ Countries: ${region.countries.join(', ')}\n\n📍 Use the map to discover properties in this region!`);
+                }, 1500);
+            }
+        }
+
+        // Auto-advance carousel every 5 seconds
+        setInterval(() => {
+            currentRegion = (currentRegion + 1) % 3;
+            showRegion(currentRegion);
+        }, 5000);
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            console.log('🗺️ SuriStay Caribbean Real Maps App Loaded!');
+            console.log('📍 Using OpenStreetMap for accurate Caribbean geography');
+        });
+    </script>
+</body>
+</html>

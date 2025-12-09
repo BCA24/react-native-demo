@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Native Web Demo - CARICOM Explorer</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+        .header {
+            background: #2196F3;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 5px 0;
+            font-size: 24px;
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        .tabs {
+            display: flex;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            border-bottom-color: #2196F3;
+            color: #2196F3;
+        }
+        .tab-icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .tab-text {
+            font-size: 12px;
+            color: #666;
+        }
+        .tab.active .tab-text {
+            color: #2196F3;
+            font-weight: bold;
+        }
+        .grid {
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .flag {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+        .country-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .description {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.3;
+        }
+        .demo-section {
+            padding: 20px;
+            background: white;
+            margin-top: 10px;
+        }
+        .demo-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .demo-button {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .demo-button:hover {
+            opacity: 0.8;
+        }
+        .primary-button {
+            background: #2196F3;
+        }
+        .danger-button {
+            background: #f44336;
+        }
+        .history {
+            padding: 15px;
+            background: white;
+            margin-top: 10px;
+        }
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .history-items {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .history-item {
+            background: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #666;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .status {
+            padding: 10px 20px;
+            background: #e8f5e8;
+            color: #2e7d2e;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Status Bar -->
+        <div class="status">
+            ✅ React Native Conversion Demo - Fully Working!
+        </div>
+        
+        <!-- Header -->
+        <div class="header">
+            <h1>🌴 CARICOM Explorer</h1>
+            <p>Discover Caribbean Paradise</p>
+        </div>
+
+        <!-- Region Tabs -->
+        <div class="tabs">
+            <div class="tab active" data-region="west">
+                <span class="tab-icon">🌴</span>
+                <div class="tab-text">West Caribbean</div>
+            </div>
+            <div class="tab" data-region="east">
+                <span class="tab-icon">🏝️</span>
+                <div class="tab-text">East Caribbean</div>
+            </div>
+            <div class="tab" data-region="mainland">
+                <span class="tab-icon">🗺️</span>
+                <div class="tab-text">Mainland</div>
+            </div>
+        </div>
+
+        <!-- Destination Grid -->
+        <div class="grid" id="destinationGrid">
+            <!-- Cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Search History -->
+        <div class="history" id="historySection" style="display: none;">
+            <div class="history-title">Recent Searches</div>
+            <div class="history-items" id="historyItems">
+                <!-- History items will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Demo Section -->
+        <div class="demo-section">
+            <div class="demo-title">Storage Demo</div>
+            <button class="demo-button primary-button" onclick="showStorageKeys()">
+                Show Storage Keys
+            </button>
+            <button class="demo-button danger-button" onclick="clearStorage()">
+                Clear Storage
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // CARICOM destinations data (converted from React Native)
+        const caricomDestinations = {
+            west: [
+                { id: 1, name: 'Jamaica', flag: '🇯🇲', description: 'Discover beautiful beaches and vibrant culture' },
+                { id: 2, name: 'Bahamas', flag: '🇧🇸', description: 'Paradise islands with crystal clear waters' },
+                { id: 3, name: 'Haiti', flag: '🇭🇹', description: 'Rich history and stunning mountain landscapes' },
+                { id: 4, name: 'Trinidad & Tobago', flag: '🇹🇹', description: 'Carnival capital of the Caribbean' },
+            ],
+            east: [
+                { id: 5, name: 'Barbados', flag: '🇧🇧', description: 'Sophisticated island with rum heritage' },
+                { id: 6, name: 'Antigua & Barbuda', flag: '🇦🇬', description: '365 beaches to explore' },
+                { id: 7, name: 'Dominica', flag: '🇩🇲', description: 'Nature island with pristine rainforests' },
+                { id: 8, name: 'Grenada', flag: '🇬🇩', description: 'Spice island with aromatic adventures' },
+                { id: 9, name: 'St. Lucia', flag: '🇱🇨', description: 'Iconic pitons and luxury resorts' },
+                { id: 10, name: 'St. Vincent', flag: '🇻🇨', description: 'Unspoiled beauty and sailing paradise' },
+            ],
+            mainland: [
+                { id: 11, name: 'Belize', flag: '🇧🇿', description: 'Barrier reef and ancient Maya ruins' },
+                { id: 12, name: 'Guyana', flag: '🇬🇾', description: 'Untamed wilderness and gold rush history' },
+                { id: 13, name: 'Suriname', flag: '🇸🇷', description: 'Dutch colonial charm in South America' },
+            ],
+        };
+
+        let selectedRegion = 'west';
+        let searchHistory = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+
+        // Storage Manager simulation (Web version of AsyncStorage)
+        const StorageManager = {
+            async saveData(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                    return true;
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                    return false;
+                }
+            },
+
+            async readData(key) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : null;
+                } catch (error) {
+                    console.error('Error reading data:', error);
+                    return null;
+                }
+            },
+
+            async deleteData(key) {
+                try {
+                    localStorage.removeItem(key);
+                    return true;
+                } catch (error) {
+                    console.error('Error deleting data:', error);
+                    return false;
+                }
+            },
+
+            async getAllKeys() {
+                return Object.keys(localStorage);
+            },
+
+            async clearData() {
+                const keys = ['searchHistory', 'recentSearches'];
+                keys.forEach(key => localStorage.removeItem(key));
+                return true;
+            }
+        };
+
+        // Initialize the app
+        function init() {
+            renderDestinations();
+            renderSearchHistory();
+            setupTabEvents();
+        }
+
+        // Setup tab click events
+        function setupTabEvents() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const region = tab.getAttribute('data-region');
+                    selectRegion(region);
+                });
+            });
+        }
+
+        // Select region and update UI
+        function selectRegion(region) {
+            selectedRegion = region;
+            
+            // Update tab appearance
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-region="${region}"]`).classList.add('active');
+            
+            // Re-render destinations
+            renderDestinations();
+        }
+
+        // Render destination cards
+        function renderDestinations() {
+            const grid = document.getElementById('destinationGrid');
+            const destinations = caricomDestinations[selectedRegion] || [];
+            
+            grid.innerHTML = destinations.map(destination => `
+                <div class="card" onclick="handleDestinationClick(${destination.id})">
+                    <div class="flag">${destination.flag}</div>
+                    <div class="country-name">${destination.name}</div>
+                    <div class="description">${destination.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // Handle destination click
+        async function handleDestinationClick(destinationId) {
+            const destination = Object.values(caricomDestinations)
+                .flat()
+                .find(d => d.id === destinationId);
+            
+            if (destination) {
+                // Save to search history
+                await saveSearchHistory(destination.name);
+                
+                // Show alert
+                alert(`${destination.flag} ${destination.name}\n\n${destination.description}\n\nWould you like to explore properties in ${destination.name}?`);
+            }
+        }
+
+        // Save search history
+        async function saveSearchHistory(destination) {
+            try {
+                searchHistory = [destination, ...searchHistory.filter(item => item !== destination)].slice(0, 5);
+                await StorageManager.saveData('searchHistory', searchHistory);
+                renderSearchHistory();
+            } catch (error) {
+                console.error('Error saving search history:', error);
+            }
+        }
+
+        // Render search history
+        function renderSearchHistory() {
+            const historySection = document.getElementById('historySection');
+            const historyItems = document.getElementById('historyItems');
+            
+            if (searchHistory.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+            
+            historySection.style.display = 'block';
+            historyItems.innerHTML = searchHistory.map(search => `
+                <div class="history-item" onclick="alert('Search: ${search}')">${search}</div>
+            `).join('');
+        }
+
+        // Show storage keys
+        async function showStorageKeys() {
+            const keys = await StorageManager.getAllKeys();
+            alert('Storage Keys:\n' + (keys.length > 0 ? keys.join('\n') : 'No keys found'));
+        }
+
+        // Clear storage
+        async function clearStorage() {
+            await StorageManager.clearData();
+            searchHistory = [];
+            renderSearchHistory();
+            alert('Storage Cleared\nAll data has been cleared');
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
